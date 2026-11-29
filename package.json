@@ -1,6 +1,6 @@
 {
   "name": "instagram-bot-api",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A professional Instagram Bot API with Realtime support, Multi-file Auth State, and Advanced Messaging features.",
   "main": "dist/index.js",
   "scripts": {
@@ -31,23 +31,19 @@
     "realtime",
     "direct-messages",
     "automation",
-    "sheikh-tamim"
+    "nisan-editz"
   ],
-  "author": "Sheikh Tamim <tamimsheikh142@gmail.com>",
+  "author": "NISAN EDITZ <nisaneditz@gmail.com>",
   "license": "MIT",
   "dependencies": {
     "axios": "^1.6.0",
-    "chalk": "^5.0.0",
     "chance": "^1.1.11",
-    "crypto": "^1.0.1",
     "debug": "^4.3.4",
     "eventemitter3": "^5.0.1",
     "form-data": "^4.0.0",
     "lodash": "^4.17.21",
     "moment-timezone": "^0.6.0",
-    "mongoose": "^9.0.1",
     "mqtts": "^1.5.0",
-    "node-fetch": "^3.3.2",
     "node-persist": "^4.0.4",
     "pako": "^2.1.0",
     "protobufjs": "^7.5.4",
@@ -59,7 +55,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sheikhtamimlover/instagram-bot-api.git"
+    "url": "git+https://github.com/N1SA9EDITZ/instagram-bot-api.git"
   },
-  "homepage": "https://github.com/sheikhtamimlover/instagram-bot-api#readme"
+  "homepage": "https://github.com/N1SA9EDITZ/instagram-bot-api#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bugs": {
+    "url": "https://github.com/N1SA9EDITZ/instagram-bot-api/issues"
+  }
 }

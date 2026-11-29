@@ -4,16 +4,16 @@
   <img src="https://img.shields.io/npm/v/instagram-bot-api?style=for-the-badge" alt="NPM Version" />
   <img src="https://img.shields.io/node/v/instagram-bot-api?style=for-the-badge" alt="Node Version" />
   <img src="https://img.shields.io/npm/dt/instagram-bot-api?style=for-the-badge" alt="Downloads" />
-  <img src="https://img.shields.io/github/stars/sheikhtamimlover/instagram-bot-api?style=for-the-badge" alt="Stars" />
+  <img src="https://img.shields.io/github/stars/N1SA9EDITZ/instagram-bot-api?style=for-the-badge" alt="Stars" />
 </p>
 
 ---
 
 ## 👤 Author & Support
-**Sheikh Tamim**
-- 📧 **Email:** [tamimsheikh142@gmail.com](mailto:tamimsheikh142@gmail.com)
-- 📸 **Instagram:** [@sheikh.tamim_lover](https://www.instagram.com/sheikh.tamim_lover)
-- 🔗 **Bot App:** [InstagramBot](https://github.com/sheikhtamimlover/InstagramBot)
+**NISAN EDITZ**
+- 📧 **Email:** [nisaneditz@gmail.com](mailto:nisaneditz@gmail.com)
+- 📸 **Instagram:** [@mdnisanofficial](https://www.instagram.com/mdnisanofficial)
+- 🔗 **Bot App:** [KuRuMi V3 InstaBot](https://github.com/N1SA9EDITZ/KuRuMi-V3-InstaBot)
 - 📚 **Based On:** [nodejs-insta-private-api](https://github.com/Kunboruto20/nodejs-insta-private-api)
 
 ---
@@ -32,6 +32,17 @@
 ---
 
 ## 📦 Installation
+
+Install straight from GitHub (no npm publish needed):
+
+```bash
+npm install github:N1SA9EDITZ/instagram-bot-api
+```
+
+Or in `package.json`: `"instagram-bot-api": "github:N1SA9EDITZ/instagram-bot-api"`.
+
+> Realtime tip: the library now retries the IRIS inbox fetch, shows the real HTTP status when Instagram refuses a request, and keeps retrying in the background until direct messages start flowing.
+
 
 ```bash
 npm install instagram-bot-api
@@ -101,7 +112,7 @@ Safely interact with users using built-in delay helpers.
 
 ```javascript
 async function automate(ig) {
-  const targetUser = 'sheikh.tamim_lover';
+  const targetUser = 'mdnisanofficial';
   const userId = await ig.user.getIdByUsername(targetUser);
   
   // Follow a user
@@ -131,7 +142,7 @@ async function automate(ig) {
 ---
 
 ## 📞 Get In Touch
-Need a custom bot or professional integration? Reach out to **Sheikh Tamim** via Email or Instagram for 24/7 support.
+Need a custom bot or professional integration? Reach out to **NISAN EDITZ** via Email or Instagram for 24/7 support.
 
 ---
-*Developed with ❤️ by Sheikh Tamim*
+*Developed with ❤️ by NISAN EDITZ*
