@@ -90,6 +90,8 @@ class RealtimeClient extends eventemitter3_1.EventEmitter {
      * Setup automatic message handlers
      */
     _setupMessageHandlers() {
+        if (this._handlersReady) return;
+        this._handlersReady = true;
         this.on('message', (data) => {
             const msg = this._parseMessage(data);
             if (msg) {
@@ -268,6 +270,12 @@ class RealtimeClient extends eventemitter3_1.EventEmitter {
         });
     }
     async connect(options) {
+        if (this._irisTimer) { clearTimeout(this._irisTimer); this._irisTimer = null; }
+        if (this._mqtt) {
+            try { this.safeDisconnect = true; await this._mqtt.disconnect(); } catch (e) { /* already closed */ }
+            this._mqtt = null;
+        }
+        this.safeDisconnect = false;
         this.setInitOptions(options);
         this.constructConnection();
         const { MQTToTClient } = require("../mqttot");
@@ -282,7 +290,19 @@ class RealtimeClient extends eventemitter3_1.EventEmitter {
             requirePayload: true,
         });
         
-        await this._mqtt.connect();
+        let connectErr = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+                await this._mqtt.connect();
+                connectErr = null;
+                break;
+            } catch (e) {
+                connectErr = e;
+                console.log(`[REALTIME] MQTT connect attempt ${attempt}/3 failed: ${e.message}`);
+                if (attempt < 3) await (0, shared_1.delay)(attempt * 3000);
+            }
+        }
+        if (connectErr) throw connectErr;
         
         this.commands = new commands_1.Commands(this._mqtt);
         
@@ -317,17 +337,9 @@ class RealtimeClient extends eventemitter3_1.EventEmitter {
         if (this.initOptions.irisData) {
             await this.irisSubscribe(this.initOptions.irisData);
         } else {
-            // Auto-fetch irisData if not provided
-            try {
-                console.log('[REALTIME] Auto-fetching IRIS data...');
-                const autoIrisData = await this.ig.direct.getInbox();
-                if (autoIrisData) {
-                    await this.irisSubscribe(autoIrisData);
-                    console.log('[REALTIME] IRIS subscription successful');
-                }
-            } catch (e) {
-                console.log('[REALTIME] Could not auto-fetch IRIS data:', e.message);
-            }
+            // Auto-fetch irisData (with retries). Without it Instagram sends no direct messages.
+            const ok = await this._irisSubscribeWithRetry(3);
+            if (!ok) this._scheduleIrisRetry();
         }
         if ((this.initOptions.skywalkerSubs ?? []).length > 0) {
             await this.skywalkerSubscribe(this.initOptions.skywalkerSubs);
@@ -429,6 +441,36 @@ class RealtimeClient extends eventemitter3_1.EventEmitter {
                 sub,
             },
         });
+    }
+    async _irisSubscribeWithRetry(attempts = 3) {
+        let lastErr = null;
+        for (let i = 1; i <= attempts; i++) {
+            try {
+                console.log(`[REALTIME] Auto-fetching IRIS data (attempt ${i}/${attempts})...`);
+                const iris = await this.ig.direct.getInbox();
+                if (!iris || iris.seq_id === undefined) throw new Error('inbox response has no seq_id');
+                await this.irisSubscribe(iris);
+                console.log('[REALTIME] IRIS subscription successful');
+                this._irisOk = true;
+                return true;
+            } catch (e) {
+                lastErr = e;
+                console.log(`[REALTIME] Could not auto-fetch IRIS data: ${e.message}`);
+                if (/login required|logged out|challenge/i.test(e.message)) break; // retrying will not help
+                if (i < attempts) await (0, shared_1.delay)(i * 4000);
+            }
+        }
+        return false;
+    }
+    _scheduleIrisRetry(delayMs = 30000, left = 20) {
+        if (this._irisTimer) clearTimeout(this._irisTimer);
+        if (left <= 0 || this.safeDisconnect) return;
+        this._irisTimer = setTimeout(async () => {
+            if (!this.commands) return this._scheduleIrisRetry(delayMs, left - 1);
+            const ok = await this._irisSubscribeWithRetry(1);
+            if (!ok) this._scheduleIrisRetry(Math.min(delayMs * 1.5, 120000), left - 1);
+        }, delayMs);
+        if (this._irisTimer.unref) this._irisTimer.unref();
     }
     irisSubscribe({ seq_id, snapshot_at_ms, }) {
         if (!this.commands) {
