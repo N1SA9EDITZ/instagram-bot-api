@@ -18,10 +18,13 @@ class DirectRepository extends Repository {
       const result = await requestFn();
       return result;
     } catch (error) {
-      const shouldRetry =
-        (error.data?.error_type === 'server_error' ||
-         error.data?.error_type === 'rate_limited') &&
-        retries < this.maxRetries;
+      const status = error.status || error.response?.status;
+      const transient =
+        error.data?.error_type === 'server_error' ||
+        error.data?.error_type === 'rate_limited' ||
+        status === 429 || (status >= 500 && status < 600) ||
+        ['ECONNRESET', 'ETIMEDOUT', 'ECONNABORTED', 'ENOTFOUND', 'EAI_AGAIN'].includes(error.code);
+      const shouldRetry = transient && retries < this.maxRetries;
 
       if (shouldRetry) {
         const delay = 1000 * (retries + 1);
