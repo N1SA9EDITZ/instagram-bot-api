@@ -175,7 +175,8 @@ class Request {
       return error;
     }
 
-    const error = new Error(data.message || 'Request failed');
+    const detail = [data.message, data.error_type, data.error_title].filter(Boolean).join(' / ');
+    const error = new Error(`Request failed (HTTP ${response.status || '?'})${detail ? ': ' + detail : ''}`);
     error.name = 'IgResponseError';
     error.response = response;
     error.status = response.status;
